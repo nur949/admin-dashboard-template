@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Add Product - ApexStore Admin</title>
+
+  <!-- Favicon Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e40af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='12 2 2 7 12 12 22 7 12 2'/><polyline points='2 17 12 22 22 17'/><polyline points='2 12 12 17 22 12'/></svg>" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Alpine.js & Reactive AJAX Engine -->
+  <script src="js/alpine-app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body :class="{ 'sidebar-collapsed': $store.app.sidebarCollapsed, 'sidebar-mobile-open': $store.app.sidebarMobileOpen }">
+  <!-- Top Loading Progress Bar -->
+  <div id="topProgressBar"></div>
+
+  <!-- Elegant Page Preloader -->
+  <div class="page-preloader">
+    <div class="preloader-brand-icon"><i data-lucide="zap"></i></div>
+    <div class="preloader-spinner"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a href="index.html" class="brand-link" @click="$store.app.sidebarCollapsed ? ($event.preventDefault(), $store.app.toggleSidebar()) : null" title="ApexStore">
+          <div class="brand-logo-icon"><i data-lucide="zap"></i></div>
+          <span class="brand-name">ApexStore</span>
+        </a>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="menu-group">
+          <div class="nav-group">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="false"><i data-lucide="layout-dashboard"></i><span>Dashboard</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="index.html" class="nav-link" title="Overview"><i data-lucide="gauge"></i><span>Overview</span></a>
+              <a href="analytics.html" class="nav-link" title="Analytics"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            </div>
+          </div>
+          <div class="nav-group open">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="true"><i data-lucide="shopping-bag"></i><span>E-Commerce</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="orders.html" class="nav-link" title="Orders"><i data-lucide="shopping-cart"></i><span>Orders</span><span class="nav-badge">12</span></a>
+              <a href="products.html" class="nav-link" title="Products"><i data-lucide="package"></i><span>Products</span></a>
+              <a href="add-product.html" class="nav-link active" title="Add Product"><i data-lucide="circle-plus"></i><span>Add Product</span></a>
+              <a href="customers.html" class="nav-link" title="Customers"><i data-lucide="users"></i><span>Customers</span></a>
+              <a href="inventory.html" class="nav-link" title="Inventory"><i data-lucide="boxes"></i><span>Inventory</span></a>
+              <a href="discounts.html" class="nav-link" title="Discounts"><i data-lucide="tag"></i><span>Discounts</span></a>
+            </div>
+          </div>
+          <a href="reviews.html" class="nav-link" title="Reviews"><i data-lucide="star"></i><span>Reviews</span></a>
+          <a href="transactions.html" class="nav-link" title="Transactions"><i data-lucide="credit-card"></i><span>Transactions</span></a>
+          <div class="menu-divider"></div>
+          <a href="settings.html" class="nav-link" title="Store Settings"><i data-lucide="settings"></i><span>Store Settings</span></a>
+          <a href="integrations.html" class="nav-link" title="Integrations"><i data-lucide="puzzle"></i><span>Integrations</span></a>
+          <a href="support.html" class="nav-link" title="Help &amp; Support"><i data-lucide="help-circle"></i><span>Help &amp; Support</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper" x-data="productEntry">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-toggle sidebar-toggle-btn" @click="$store.app.toggleSidebar()" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+          <nav class="breadcrumb" aria-label="Breadcrumb"><span>E-Commerce</span><i data-lucide="chevron-right"></i><strong>Add Product</strong></nav>
+        </div>
+
+        <div class="header-right">
+          <div class="header-search-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" class="header-search-input" placeholder="Search products..." />
+          </div>
+
+          <!-- Theme Switcher -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Toggle Theme"><i class="theme-toggle-icon" data-lucide="sun"></i></button>
+            <div class="dropdown-menu" :class="{ 'open': open }">
+              <div class="dropdown-header"><span class="dropdown-title">Appearance</span></div>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'light' }" @click="$store.app.setTheme('light'); open = false;"><i data-lucide="sun"></i><span>Light</span><i class="check-icon" data-lucide="check"></i></button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'dark' }" @click="$store.app.setTheme('dark'); open = false;"><i data-lucide="moon"></i><span>Dark</span><i class="check-icon" data-lucide="check"></i></button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'system' }" @click="$store.app.setTheme('system'); open = false;"><i data-lucide="laptop"></i><span>System</span><i class="check-icon" data-lucide="check"></i></button>
+            </div>
+          </div>
+
+          <!-- Notification Dropdown -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="btn-indicator pulse-animation notif-badge-indicator" x-show="$store.app.unreadNotificationsCount > 0"></span>
+            </button>
+            <div class="dropdown-menu notification-menu" :class="{ 'open': open }">
+              <div class="dropdown-header">
+                <span class="dropdown-title" x-text="`Notifications (${$store.app.unreadNotificationsCount})`"></span>
+                <button class="btn btn-sm btn-outline mark-all-read-btn" @click="$store.app.markAllNotificationsRead()">Mark all read</button>
+              </div>
+              <div class="notification-list">
+                <template x-for="n in $store.app.notifications" :key="n.id">
+                  <div class="notification-item" :class="{ 'unread': n.unread }">
+                    <div class="notif-icon-wrap stat-icon" :class="n.iconClass"><i :data-lucide="n.icon"></i></div>
+                    <div class="notif-content">
+                      <h6 x-text="n.title"></h6>
+                      <p x-text="n.message"></p>
+                      <div class="notif-time" x-text="n.time"></div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <div class="user-profile-trigger" @click="open = !open">
+              <div class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Alex" /><span class="avatar-status"></span></div>
+              <div class="user-info"><span class="user-name">Alex Morgan</span><span class="user-role">Store Owner</span></div>
+              <i data-lucide="chevron-down" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
+            </div>
+            <div class="dropdown-menu" :class="{ 'open': open }" style="min-width: 200px;">
+              <a href="settings.html" class="dropdown-item"><i data-lucide="user"></i><span>My Profile</span></a>
+              <a href="settings.html" class="dropdown-item"><i data-lucide="sliders"></i><span>Settings</span></a>
+              <div class="dropdown-divider"></div>
+              <a href="#logout" class="dropdown-item" style="color: var(--danger);"><i data-lucide="log-out"></i><span>Log Out</span></a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Product Entry Form -->
+      <main class="main-content">
+        <div class="page-header">
+          <div class="page-title-wrap">
+            <h1>Add Product</h1>
+            <p class="page-subtitle">Fill in the details below. Fields marked with * are required to publish.</p>
+          </div>
+          <div class="page-actions">
+            <a href="products.html" class="btn btn-secondary">
+              <i data-lucide="arrow-left"></i>
+              <span>Back to Products</span>
+            </a>
+          </div>
+        </div>
+
+        <form novalidate @submit.prevent="save('Active')" @input="revalidate()">
+          <div class="entry-layout">
+            <div class="entry-main">
+              <section class="card entry-card">
+                <h2 class="entry-card-title">Product information</h2>
+                <div class="form-group">
+                  <label class="form-label" for="productName">Product name <span class="field-required">*</span></label>
+                  <input id="productName" type="text" class="form-control" maxlength="120" placeholder="Wireless Noise Cancelling Earbuds" x-model="form.name" @input="syncSlug()" :class="{ 'is-invalid': errors.name }" :aria-invalid="!!errors.name" />
+                  <p class="field-error" x-show="errors.name" x-text="errors.name"></p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="productSlug">URL slug</label>
+                  <input id="productSlug" type="text" class="form-control" maxlength="140" placeholder="wireless-noise-cancelling-earbuds" x-model="form.slug" @input="slugEdited = true" />
+                  <p class="field-hint">Filled from the name until you edit it.</p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="productSummary">Short description</label>
+                  <input id="productSummary" type="text" class="form-control" maxlength="160" placeholder="One line shown on the product card" x-model="form.summary" />
+                </div>
+                <div class="form-group entry-last">
+                  <label class="form-label" for="productDescription">Full description</label>
+                  <textarea id="productDescription" class="form-control" rows="6" maxlength="5000" placeholder="Materials, what is in the box, warranty and care." x-model="form.description"></textarea>
+                </div>
+              </section>
+
+              <section class="card entry-card">
+                <h2 class="entry-card-title">Images <span class="field-required">*</span></h2>
+                <label class="file-drop-area entry-drop" :class="{ 'is-dragging': isDragging, 'is-invalid': errors.images }" @dragover.prevent="isDragging = true" @dragleave.prevent="isDragging = false" @drop.prevent="isDragging = false; addImages($event.dataTransfer.files)">
+                  <input id="productImages" type="file" class="entry-file-input" accept="image/jpeg,image/png,image/webp" multiple @change="addImages($event.target.files); $event.target.value = ''" />
+                  <i data-lucide="image-plus" class="file-drop-icon"></i>
+                  <strong>Drop images here or click to browse</strong>
+                  <span class="field-hint" x-text="`JPG, PNG or WebP, up to ${maxImageMb} MB each, ${maxImages} images at most.`"></span>
+                </label>
+                <p class="field-error" x-show="errors.images" x-text="errors.images"></p>
+                <ul class="entry-previews" x-show="images.length > 0">
+                  <template x-for="(image, index) in images" :key="image.id">
+                    <li class="entry-preview">
+                      <img :src="image.url" :alt="image.name" />
+                      <span class="entry-preview-cover" x-show="index === 0">Cover</span>
+                      <button type="button" class="entry-preview-remove" :aria-label="`Remove ${image.name}`" @click="removeImage(image.id)">
+                        <i data-lucide="x"></i>
+                      </button>
+                    </li>
+                  </template>
+                </ul>
+              </section>
+
+              <section class="card entry-card">
+                <h2 class="entry-card-title">Pricing</h2>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label class="form-label" for="productPrice">Price ($) <span class="field-required">*</span></label>
+                    <input id="productPrice" type="number" inputmode="decimal" min="0" step="0.01" class="form-control" placeholder="199.99" x-model="form.price" :class="{ 'is-invalid': errors.price }" :aria-invalid="!!errors.price" />
+                    <p class="field-error" x-show="errors.price" x-text="errors.price"></p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="productCompare">Compare-at price ($)</label>
+                    <input id="productCompare" type="number" inputmode="decimal" min="0" step="0.01" class="form-control" placeholder="249.99" x-model="form.comparePrice" :class="{ 'is-invalid': errors.comparePrice }" :aria-invalid="!!errors.comparePrice" />
+                    <p class="field-error" x-show="errors.comparePrice" x-text="errors.comparePrice"></p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="productCost">Cost per item ($)</label>
+                    <input id="productCost" type="number" inputmode="decimal" min="0" step="0.01" class="form-control" placeholder="120.00" x-model="form.cost" />
+                  </div>
+                </div>
+                <dl class="entry-figures" x-show="margin !== null">
+                  <div><dt>Profit per item</dt><dd x-text="'$' + profit.toFixed(2)"></dd></div>
+                  <div><dt>Margin</dt><dd x-text="margin + '%'"></dd></div>
+                </dl>
+              </section>
+
+              <section class="card entry-card">
+                <h2 class="entry-card-title">Inventory</h2>
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label class="form-label" for="productSku">SKU <span class="field-required">*</span></label>
+                    <input id="productSku" type="text" class="form-control" maxlength="40" placeholder="APX-EAR-001" x-model="form.sku" :class="{ 'is-invalid': errors.sku }" :aria-invalid="!!errors.sku" />
+                    <p class="field-error" x-show="errors.sku" x-text="errors.sku"></p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="productBarcode">Barcode</label>
+                    <input id="productBarcode" type="text" class="form-control" maxlength="40" placeholder="8901234567890" x-model="form.barcode" />
+                  </div>
+                </div>
+                <div class="form-row-3">
+                  <div class="form-group">
+                    <label class="form-label" for="productStock">Stock <span class="field-required">*</span></label>
+                    <input id="productStock" type="number" inputmode="numeric" min="0" step="1" class="form-control" placeholder="50" :value="hasVariants ? variantStock : form.stock" @input="form.stock = $event.target.value" :disabled="hasVariants" :class="{ 'is-invalid': errors.stock }" :aria-invalid="!!errors.stock" />
+                    <p class="field-hint" x-show="hasVariants">Total of all variants.</p>
+                    <p class="field-error" x-show="errors.stock" x-text="errors.stock"></p>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="productLowStock">Low stock alert</label>
+                    <input id="productLowStock" type="number" inputmode="numeric" min="0" step="1" class="form-control" x-model="form.lowStock" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label" for="productWeight">Weight (kg)</label>
+                    <input id="productWeight" type="number" inputmode="decimal" min="0" step="0.01" class="form-control" placeholder="0.25" x-model="form.weight" />
+                  </div>
+                </div>
+                <div class="form-group entry-last">
+                  <label class="form-label" for="productWarehouse">Warehouse</label>
+                  <select id="productWarehouse" class="form-control" x-model="form.warehouse">
+                    <option>Dhaka Main Hub</option>
+                    <option>Chattogram Depot</option>
+                    <option>Sylhet Depot</option>
+                  </select>
+                </div>
+              </section>
+
+              <section class="card entry-card">
+                <div class="entry-card-head">
+                  <div>
+                    <h2 class="entry-card-title">Variants</h2>
+                    <p class="field-hint">Use this when the product comes in sizes or colours.</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" aria-label="This product has variants" x-model="hasVariants" @change="onVariantToggle()" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div x-show="hasVariants">
+                  <div class="entry-variant-head" aria-hidden="true">
+                    <span>Variant</span><span>SKU</span><span>Price ($)</span><span>Stock</span><span></span>
+                  </div>
+                  <template x-for="variant in variants" :key="variant.id">
+                    <div class="entry-variant">
+                      <input type="text" class="form-control" maxlength="60" placeholder="Black / M" aria-label="Variant name" x-model="variant.name" />
+                      <input type="text" class="form-control" maxlength="40" placeholder="APX-EAR-001-BM" aria-label="Variant SKU" x-model="variant.sku" />
+                      <input type="number" inputmode="decimal" min="0" step="0.01" class="form-control" placeholder="199.99" aria-label="Variant price" x-model="variant.price" />
+                      <input type="number" inputmode="numeric" min="0" step="1" class="form-control" placeholder="10" aria-label="Variant stock" x-model="variant.stock" />
+                      <button type="button" class="btn btn-icon" aria-label="Remove variant" :disabled="variants.length === 1" @click="removeVariant(variant.id)"><i data-lucide="trash-2"></i></button>
+                    </div>
+                  </template>
+                  <p class="field-error" x-show="errors.variants" x-text="errors.variants"></p>
+                  <button type="button" class="btn btn-secondary btn-sm" @click="addVariant()">
+                    <i data-lucide="plus"></i>
+                    <span>Add variant</span>
+                  </button>
+                </div>
+              </section>
+
+              <section class="card entry-card">
+                <h2 class="entry-card-title">Search listing</h2>
+                <div class="form-group">
+                  <label class="form-label" for="productMetaTitle">Meta title</label>
+                  <input id="productMetaTitle" type="text" class="form-control" maxlength="60" :placeholder="form.name || 'Defaults to the product name'" x-model="form.metaTitle" />
+                  <p class="field-hint" x-text="`${form.metaTitle.length} of 60 characters`"></p>
+                </div>
+                <div class="form-group entry-last">
+                  <label class="form-label" for="productMetaDescription">Meta description</label>
+                  <textarea id="productMetaDescription" class="form-control" rows="3" maxlength="160" placeholder="What shoppers see under the title on Google." x-model="form.metaDescription"></textarea>
+                  <p class="field-hint" x-text="`${form.metaDescription.length} of 160 characters`"></p>
+                </div>
+              </section>
+            </div>
+
+            <aside class="entry-side">
+              <section class="card entry-card">
+                <h2 class="entry-card-title">Organization</h2>
+                <div class="form-group">
+                  <label class="form-label" for="productCategory">Category <span class="field-required">*</span></label>
+                  <select id="productCategory" class="form-control" x-model="form.category" :class="{ 'is-invalid': errors.category }" :aria-invalid="!!errors.category">
+                    <option value="">Choose a category</option>
+                    <option>Electronics</option>
+                    <option>Accessories</option>
+                    <option>Wearables</option>
+                    <option>Fashion</option>
+                  </select>
+                  <p class="field-error" x-show="errors.category" x-text="errors.category"></p>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="productBrand">Brand</label>
+                  <input id="productBrand" type="text" class="form-control" maxlength="60" placeholder="Apex Audio" x-model="form.brand" />
+                </div>
+                <div class="form-group entry-last">
+                  <label class="form-label" for="productTags">Tags</label>
+                  <input id="productTags" type="text" class="form-control" maxlength="200" placeholder="wireless, audio, gift" x-model="form.tags" />
+                  <p class="field-hint">Separate tags with commas.</p>
+                </div>
+              </section>
+
+              <section class="card entry-card">
+                <h2 class="entry-card-title">Visibility</h2>
+                <div class="entry-switch-row">
+                  <div>
+                    <strong>Featured product</strong>
+                    <p class="field-hint">Shows on the store home page.</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" aria-label="Featured product" x-model="form.featured" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+                <div class="entry-switch-row">
+                  <div>
+                    <strong>Allow backorders</strong>
+                    <p class="field-hint">Keep selling when stock reaches zero.</p>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" aria-label="Allow backorders" x-model="form.backorder" />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </section>
+            </aside>
+          </div>
+
+          <div class="entry-actions">
+            <a href="products.html" class="btn btn-secondary">Cancel</a>
+            <div class="entry-actions-main">
+              <button type="button" class="btn btn-secondary" :disabled="isSaving" @click="save('Draft')">Save as draft</button>
+              <button type="submit" class="btn btn-primary" :disabled="isSaving">
+                <span x-text="isSaving ? 'Saving...' : 'Publish product'">Publish product</span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" :class="{ 'open': $store.app.sidebarMobileOpen }" x-show="$store.app.sidebarMobileOpen" @click="$store.app.closeMobileSidebar()"></div>
+
+  <div class="toast-container"></div>
+
+  <!-- Core Scripts -->
+  <script src="js/theme.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/cursor-effects.js"></script>
+  <script src="js/page-views.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

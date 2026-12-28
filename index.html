@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApexStore - E-Commerce Admin & Dashboard Template</title>
+
+  <!-- Favicon Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e40af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='12 2 2 7 12 12 22 7 12 2'/><polyline points='2 17 12 22 22 17'/><polyline points='2 12 12 17 22 12'/></svg>" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js for Responsive Data Visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Alpine.js Store & Services -->
+  <script src="js/alpine-app.js"></script>
+  <!-- Alpine.js Core CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body :class="{ 'sidebar-collapsed': $store.app.sidebarCollapsed, 'sidebar-mobile-open': $store.app.sidebarMobileOpen }">
+  <!-- Top Loading Progress Bar -->
+  <div id="topProgressBar"></div>
+
+  <!-- Elegant Page Preloader -->
+  <div class="page-preloader">
+    <div class="preloader-brand-icon">
+      <i data-lucide="zap"></i>
+    </div>
+    <div class="preloader-spinner"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- ======================================================================
+         Sidebar Navigation
+         ====================================================================== -->
+    <aside class="sidebar">
+      <!-- Sidebar Brand Header -->
+      <div class="sidebar-brand">
+        <a href="index.html" class="brand-link" @click="$store.app.sidebarCollapsed ? ($event.preventDefault(), $store.app.toggleSidebar()) : null" title="ApexStore">
+          <div class="brand-logo-icon">
+            <i data-lucide="zap"></i>
+          </div>
+          <span class="brand-name">ApexStore</span>
+        </a>
+      </div>
+
+      <!-- Navigation Links -->
+      <div class="sidebar-menu-wrapper">
+        <div class="menu-group">
+          <div class="nav-group open">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="true"><i data-lucide="layout-dashboard"></i><span>Dashboard</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="index.html" class="nav-link active" title="Overview"><i data-lucide="gauge"></i><span>Overview</span></a>
+              <a href="analytics.html" class="nav-link" title="Analytics"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            </div>
+          </div>
+          <div class="nav-group">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="false"><i data-lucide="shopping-bag"></i><span>E-Commerce</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="orders.html" class="nav-link" title="Orders"><i data-lucide="shopping-cart"></i><span>Orders</span><span class="nav-badge">12</span></a>
+              <a href="products.html" class="nav-link" title="Products"><i data-lucide="package"></i><span>Products</span></a>
+              <a href="add-product.html" class="nav-link" title="Add Product"><i data-lucide="circle-plus"></i><span>Add Product</span></a>
+              <a href="customers.html" class="nav-link" title="Customers"><i data-lucide="users"></i><span>Customers</span></a>
+              <a href="inventory.html" class="nav-link" title="Inventory"><i data-lucide="boxes"></i><span>Inventory</span></a>
+              <a href="discounts.html" class="nav-link" title="Discounts"><i data-lucide="tag"></i><span>Discounts</span></a>
+            </div>
+          </div>
+          <a href="reviews.html" class="nav-link" title="Reviews"><i data-lucide="star"></i><span>Reviews</span></a>
+          <a href="transactions.html" class="nav-link" title="Transactions"><i data-lucide="credit-card"></i><span>Transactions</span></a>
+          <div class="menu-divider"></div>
+          <a href="settings.html" class="nav-link" title="Store Settings"><i data-lucide="settings"></i><span>Store Settings</span></a>
+          <a href="integrations.html" class="nav-link" title="Integrations"><i data-lucide="puzzle"></i><span>Integrations</span></a>
+          <a href="support.html" class="nav-link" title="Help &amp; Support"><i data-lucide="help-circle"></i><span>Help &amp; Support</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         Main Content Area & Header
+         ====================================================================== -->
+    <div class="main-wrapper" x-data="dashboardOverview">
+      <!-- Top Sticky Navigation Bar -->
+      <header class="top-header">
+        <div class="header-left">
+          <button class="sidebar-toggle-btn mobile-menu-toggle" @click="$store.app.toggleSidebar()" title="Toggle Sidebar (Ctrl+B)" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <nav class="breadcrumb" aria-label="Breadcrumb"><span>Dashboard</span><i data-lucide="chevron-right"></i><strong>Overview</strong></nav>
+
+        </div>
+
+        <div class="header-right">
+          <div class="header-search-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" class="header-search-input" placeholder="Search orders, customers, amounts..." />
+          </div>
+          <!-- 3-Way Theme Switcher (Alpine reactive) -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Toggle Theme">
+              <i class="theme-toggle-icon" data-lucide="sun"></i>
+            </button>
+            <div class="dropdown-menu" :class="{ 'open': open }">
+              <div class="dropdown-header">
+                <span class="dropdown-title">Appearance</span>
+              </div>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'light' }" @click="$store.app.setTheme('light'); open = false;">
+                <i data-lucide="sun"></i>
+                <span>Light</span>
+                <i class="check-icon" data-lucide="check"></i>
+              </button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'dark' }" @click="$store.app.setTheme('dark'); open = false;">
+                <i data-lucide="moon"></i>
+                <span>Dark</span>
+                <i class="check-icon" data-lucide="check"></i>
+              </button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'system' }" @click="$store.app.setTheme('system'); open = false;">
+                <i data-lucide="laptop"></i>
+                <span>System OS</span>
+                <i class="check-icon" data-lucide="check"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Notification Center Dropdown (Alpine + AJAX) -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="btn-indicator pulse-animation notif-badge-indicator" x-show="$store.app.unreadNotificationsCount > 0"></span>
+            </button>
+            <div class="dropdown-menu notification-menu" :class="{ 'open': open }">
+              <div class="dropdown-header">
+                <span class="dropdown-title" x-text="`Notifications (${$store.app.unreadNotificationsCount})`">Notifications</span>
+                <button class="btn btn-sm btn-outline mark-all-read-btn" @click="$store.app.markAllNotificationsRead()">Mark all read</button>
+              </div>
+              <div class="notification-list">
+                <template x-for="n in $store.app.notifications" :key="n.id">
+                  <div class="notification-item" :class="{ 'unread': n.unread }" @click="n.unread = false">
+                    <div class="notif-icon"><i :data-lucide="n.icon || 'bell'"></i></div>
+                    <div class="notif-content">
+                      <div class="notif-title" x-text="n.title"></div>
+                      <div class="notif-time" x-text="n.time"></div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Dropdown -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="user-profile-trigger" @click="open = !open">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Sarah Connor" class="user-avatar" />
+              <div class="user-info">
+                <span class="user-name">Sarah Connor</span>
+                <span class="user-role">Super Admin</span>
+              </div>
+              <i data-lucide="chevron-down" class="dropdown-arrow"></i>
+            </button>
+            <div class="dropdown-menu user-menu" :class="{ 'open': open }">
+              <div class="dropdown-header">
+                <span class="dropdown-title">Administrator Account</span>
+              </div>
+              <a href="settings.html" class="dropdown-item">
+                <i data-lucide="user"></i>
+                <span>My Profile</span>
+              </a>
+              <a href="settings.html#security" class="dropdown-item">
+                <i data-lucide="shield"></i>
+                <span>Security Settings</span>
+              </a>
+              <div class="dropdown-divider"></div>
+              <a href="#logout" class="dropdown-item text-danger">
+                <i data-lucide="log-out"></i>
+                <span>Sign Out</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Main View -->
+      <main class="main-content">
+        <!-- General Report -->
+        <section class="dash-section">
+          <div class="section-head">
+            <h1 class="section-title">General Report</h1>
+            <button type="button" class="section-link" @click="setDateRange(dateRange)">
+              <i data-lucide="refresh-cw" :class="{ 'spin-animation': isLoadingStats }"></i>
+              <span>Reload Data</span>
+            </button>
+          </div>
+          <div class="stats-grid stagger-1" style="margin-bottom: 0;">
+            <div class="card stat-card tilt-card">
+              <div class="stat-top">
+                <span class="stat-title">Total Revenue</span>
+                <div class="stat-icon primary"><i data-lucide="dollar-sign"></i></div>
+              </div>
+              <div class="stat-value" x-text="stats.totalRevenue">$128,430</div>
+              <div class="stat-bottom">
+                <span class="stat-trend up"><span x-text="stats.revenueChange">+12.5%</span><i data-lucide="chevron-up"></i></span>
+              </div>
+            </div>
+            <div class="card stat-card tilt-card">
+              <div class="stat-top">
+                <span class="stat-title">Total Orders</span>
+                <div class="stat-icon warning"><i data-lucide="shopping-cart"></i></div>
+              </div>
+              <div class="stat-value" x-text="stats.totalOrders">1,429</div>
+              <div class="stat-bottom">
+                <span class="stat-trend up"><span x-text="stats.ordersChange">+8.2%</span><i data-lucide="chevron-up"></i></span>
+              </div>
+            </div>
+            <div class="card stat-card tilt-card">
+              <div class="stat-top">
+                <span class="stat-title">Conversion Rate</span>
+                <div class="stat-icon info"><i data-lucide="monitor"></i></div>
+              </div>
+              <div class="stat-value" x-text="stats.conversionRate">3.82%</div>
+              <div class="stat-bottom">
+                <span class="stat-trend up"><span x-text="stats.conversionChange">+1.4%</span><i data-lucide="chevron-up"></i></span>
+              </div>
+            </div>
+            <div class="card stat-card tilt-card">
+              <div class="stat-top">
+                <span class="stat-title">Active Customers</span>
+                <div class="stat-icon success"><i data-lucide="user"></i></div>
+              </div>
+              <div class="stat-value" x-text="stats.activeCustomers">892</div>
+              <div class="stat-bottom">
+                <span class="stat-trend up"><span x-text="stats.customersChange">+24.1%</span><i data-lucide="chevron-up"></i></span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Sales Report, Top Sellers, Sales Mix -->
+        <section class="report-grid stagger-2">
+          <div class="dash-block">
+            <div class="section-head">
+              <h2 class="section-title">Sales Report</h2>
+              <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+                <button type="button" class="btn btn-secondary btn-sm" @click="open = !open">
+                  <i data-lucide="calendar"></i>
+                  <span x-text="dateRange === 'today' ? 'Today' : dateRange === '7d' ? 'Last 7 Days' : dateRange === '30d' ? 'Last 30 Days' : 'Year to Date'">Last 30 Days</span>
+                </button>
+                <div class="dropdown-menu" :class="{ 'open': open }">
+                  <button type="button" class="dropdown-item" :class="{ 'active': dateRange === 'today' }" @click="setDateRange('today'); open = false;">Today</button>
+                  <button type="button" class="dropdown-item" :class="{ 'active': dateRange === '7d' }" @click="setDateRange('7d'); open = false;">Last 7 Days</button>
+                  <button type="button" class="dropdown-item" :class="{ 'active': dateRange === '30d' }" @click="setDateRange('30d'); open = false;">Last 30 Days</button>
+                  <button type="button" class="dropdown-item" :class="{ 'active': dateRange === 'ytd' }" @click="setDateRange('ytd'); open = false;">Year to Date</button>
+                </div>
+              </div>
+            </div>
+            <div class="card" style="overflow: visible;">
+              <div class="card-body">
+                <div class="sales-summary">
+                  <div class="sales-figure"><strong>$68,000</strong><span>This month</span></div>
+                  <div class="sales-figure"><strong>$61,000</strong><span>Last month</span></div>
+                  <div class="time-pills">
+                    <button type="button" class="time-pill-btn active" data-period="monthly">Month</button>
+                    <button type="button" class="time-pill-btn" data-period="weekly">Week</button>
+                    <button type="button" class="time-pill-btn" data-period="yearly">Year</button>
+                  </div>
+                </div>
+                <div class="chart-container" style="height: 280px;">
+                  <canvas id="revenueChart"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-block">
+            <div class="section-head">
+              <h2 class="section-title">Buyer Mix</h2>
+              <a href="customers.html" class="section-link">Show more</a>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <div class="chart-container" style="height: 190px;">
+                  <canvas id="sellerChart"></canvas>
+                </div>
+                <ul class="slice-legend">
+                  <li><span class="slice-dot" style="background: #1e40af;"></span>New customers<strong>54%</strong></li>
+                  <li><span class="slice-dot" style="background: #f97316;"></span>Returning<strong>33%</strong></li>
+                  <li><span class="slice-dot" style="background: #facc15;"></span>VIP members<strong>13%</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-block">
+            <div class="section-head">
+              <h2 class="section-title">Sales by Category</h2>
+              <a href="products.html" class="section-link">Show more</a>
+            </div>
+            <div class="card">
+              <div class="card-body">
+                <div class="chart-container" style="height: 190px;">
+                  <canvas id="categoryChart"></canvas>
+                </div>
+                <ul class="slice-legend">
+                  <li><span class="slice-dot" style="background: #1e40af;"></span>Electronics<strong>62%</strong></li>
+                  <li><span class="slice-dot" style="background: #f97316;"></span>Fashion<strong>28%</strong></li>
+                  <li><span class="slice-dot" style="background: #facc15;"></span>Home &amp; Living<strong>10%</strong></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Targets & Best Sellers -->
+        <section class="insight-grid stagger-3">
+          <div class="dash-block">
+            <div class="section-head">
+              <h2 class="section-title">Monthly Targets</h2>
+              <a href="analytics.html" class="section-link">Open analytics</a>
+            </div>
+            <div class="metric-grid" style="flex: 1;">
+              <div class="card metric-card">
+                <div>
+                  <h3>Target Sales</h3>
+                  <p>1,700 of 2,000 orders</p>
+                </div>
+                <div class="ring">
+                  <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.9"></circle><circle class="ring-value" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="85 100"></circle></svg>
+                  <strong>85%</strong>
+                </div>
+              </div>
+              <div class="card metric-card metric-trend">
+                <div class="metric-trend-head"><h3>Store Visits</h3><span>184,920 sessions</span></div>
+                <svg class="sparkline" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true"><polyline vector-effect="non-scaling-stroke" points="0,26 30,24 60,27 90,19 120,22 150,14 180,17 210,9 240,11"></polyline></svg>
+              </div>
+              <div class="card metric-card">
+                <div>
+                  <h3>New Products</h3>
+                  <p>27 of 60 listed</p>
+                </div>
+                <div class="ring">
+                  <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.9"></circle><circle class="ring-value" cx="18" cy="18" r="15.9" pathLength="100" stroke-dasharray="45 100"></circle></svg>
+                  <strong>45%</strong>
+                </div>
+              </div>
+              <div class="card metric-card metric-trend">
+                <div class="metric-trend-head"><h3>Ad Spend</h3><span>14 campaigns</span></div>
+                <svg class="sparkline" viewBox="0 0 240 34" preserveAspectRatio="none" aria-hidden="true"><polyline vector-effect="non-scaling-stroke" points="0,22 30,25 60,20 90,23 120,15 150,18 180,12 210,15 240,8"></polyline></svg>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-block">
+            <div class="section-head">
+              <h2 class="section-title">Best Sellers</h2>
+            </div>
+            <div class="strip-list">
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=150&auto=format&fit=crop&q=80" class="strip-thumb" alt="" loading="lazy" />
+                <div class="strip-body"><h4>Wireless Pro Headphones</h4><span>Electronics, $289.00</span></div>
+                <span class="count-pill">482 sold</span>
+              </div>
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=150&auto=format&fit=crop&q=80" class="strip-thumb" alt="" loading="lazy" />
+                <div class="strip-body"><h4>Ergonomic Keyboard</h4><span>Accessories, $145.50</span></div>
+                <span class="count-pill">391 sold</span>
+              </div>
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=150&auto=format&fit=crop&q=80" class="strip-thumb" alt="" loading="lazy" />
+                <div class="strip-body"><h4>Fitness Watch Gen 4</h4><span>Wearables, $199.00</span></div>
+                <span class="count-pill">312 sold</span>
+              </div>
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1553062407-98eeb64c6a62?w=150&auto=format&fit=crop&q=80" class="strip-thumb" alt="" loading="lazy" />
+                <div class="strip-body"><h4>Minimalist Backpack</h4><span>Fashion, $119.99</span></div>
+                <span class="count-pill">245 sold</span>
+              </div>
+              <a href="products.html" class="btn btn-secondary strip-more">View all products</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Recent Orders -->
+        <section class="dash-section stagger-3">
+          <div class="section-head">
+            <h2 class="section-title">Recent Orders</h2>
+            <div class="section-actions">
+              <button type="button" class="btn btn-secondary btn-sm" onclick="window.showToast({ title: 'Export Generated', message: 'Orders exported to Excel', type: 'info' })"><i data-lucide="file-text"></i><span>Export to Excel</span></button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="window.showToast({ title: 'Export Generated', message: 'Orders exported to PDF', type: 'info' })"><i data-lucide="printer"></i><span>Export to PDF</span></button>
+            </div>
+          </div>
+          <div class="card">
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Order ID</th>
+                    <th>Product</th>
+                    <th style="text-align: right;">Amount</th>
+                    <th>Status</th>
+                    <th style="text-align: right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <template x-for="ord in recentOrders" :key="ord.id">
+                    <tr>
+                      <td data-label="">
+                        <div class="customer-cell">
+                          <img :src="ord.avatar" class="customer-avatar" :alt="ord.customer" />
+                          <div class="cell-info">
+                            <h5 x-text="ord.customer"></h5>
+                            <span x-text="ord.date"></span>
+                          </div>
+                        </div>
+                      </td>
+                      <td data-label="Order ID"><span class="order-code" x-text="ord.id"></span></td>
+                      <td data-label="Product" x-text="ord.product" style="font-weight: 500;"></td>
+                      <td data-label="Amount" style="text-align: right; font-variant-numeric: tabular-nums;"><strong x-text="ord.amount"></strong></td>
+                      <td data-label="Status"><span class="badge" :class="ord.statusClass" x-text="ord.status"></span></td>
+                      <td data-label="Action" style="text-align: right;">
+                        <button type="button" class="btn btn-sm btn-outline" @click="markOrderFulfilled(ord.id)" x-show="ord.status !== 'Shipped'" title="Mark as shipped"><span>Ship</span></button>
+                        <span x-show="ord.status === 'Shipped'" style="color: var(--success); font-size: 0.8rem; font-weight: 600;">Fulfilled</span>
+                      </td>
+                    </tr>
+                  </template>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Important Notes -->
+        <section class="dash-section" x-data="{ noteIndex: 0, noteHidden: false, notes: [
+          { title: 'Courier rates change on 1 November', time: '20 hours ago', body: 'Pathao and Steadfast are raising outside-Dhaka delivery rates by 10 taka per parcel. Check the shipping table in Store Settings before the weekend orders go out.' },
+          { title: 'Restock the Ergonomic Keyboard', time: '2 days ago', body: 'Only 8 units are left at the main warehouse and the supplier needs five working days. Raise the purchase order today to avoid a stock-out.' }
+        ] }">
+          <div class="section-head">
+            <h2 class="section-title">Important Notes</h2>
+            <div class="section-actions" x-show="!noteHidden">
+              <button type="button" class="btn btn-icon" aria-label="Previous note" :disabled="noteIndex === 0" @click="noteIndex--"><i data-lucide="chevron-left"></i></button>
+              <button type="button" class="btn btn-icon" aria-label="Next note" :disabled="noteIndex === notes.length - 1" @click="noteIndex++"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+          <div class="card note-card" x-show="!noteHidden">
+            <h3 x-text="notes[noteIndex].title"></h3>
+            <span class="note-time" x-text="notes[noteIndex].time"></span>
+            <p x-text="notes[noteIndex].body"></p>
+            <div class="note-actions">
+              <a href="settings.html" class="btn btn-secondary btn-sm">View settings</a>
+              <button type="button" class="btn btn-secondary btn-sm" @click="noteHidden = true">Dismiss</button>
+            </div>
+          </div>
+          <p class="page-subtitle" x-show="noteHidden">No notes left for today.</p>
+        </section>
+
+        <!-- Schedules, Transactions, Recent Activities -->
+        <section class="activity-grid">
+          <div class="dash-block">
+            <div class="section-head">
+              <h2 class="section-title">Schedules</h2>
+            </div>
+            <div class="card calendar-card">
+              <div class="calendar-month">October 2026</div>
+              <div class="calendar-grid">
+                <b>Su</b><b>Mo</b><b>Tu</b><b>We</b><b>Th</b><b>Fr</b><b>Sa</b>
+                <span class="is-other">27</span><span class="is-other">28</span><span class="is-other">29</span><span class="is-other">30</span><span>1</span><span>2</span><span>3</span>
+                <span>4</span><span class="is-courier">5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span>
+                <span>11</span><span>12</span><span>13</span><span>14</span><span class="is-payout">15</span><span>16</span><span>17</span>
+                <span>18</span><span class="is-courier">19</span><span>20</span><span>21</span><span>22</span><span>23</span><span>24</span>
+                <span>25</span><span>26</span><span>27</span><span>28</span><span>29</span><span class="is-payout">30</span><span class="is-today">31</span>
+              </div>
+              <ul class="calendar-key">
+                <li><span class="slice-dot" style="background: var(--success);"></span>Courier pickup<strong>5, 19</strong></li>
+                <li><span class="slice-dot" style="background: var(--warning);"></span>Gateway payout<strong>15, 30</strong></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="dash-block">
+            <div class="section-head">
+              <h2 class="section-title">Transactions</h2>
+              <a href="transactions.html" class="section-link">Show more</a>
+            </div>
+            <div class="strip-list">
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="strip-body"><h4>Sophia Martinez</h4><span>31 Oct 2026, 10:42 AM</span></div>
+                <span class="amount-in">+$3,499</span>
+              </div>
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="strip-body"><h4>David Chen</h4><span>31 Oct 2026, 9:15 AM</span></div>
+                <span class="amount-out">-$398</span>
+              </div>
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="strip-body"><h4>Emma Watson</h4><span>30 Oct 2026, 6:20 PM</span></div>
+                <span class="amount-in">+$799</span>
+              </div>
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="strip-body"><h4>Marcus Aurelius</h4><span>30 Oct 2026, 2:05 PM</span></div>
+                <span class="amount-in">+$1,299</span>
+              </div>
+              <div class="card strip">
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="strip-body"><h4>Liam Neeson</h4><span>29 Oct 2026, 11:30 AM</span></div>
+                <span class="amount-in">+$549</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dash-block">
+            <div class="section-head">
+              <h2 class="section-title">Recent Activities</h2>
+              <a href="orders.html" class="section-link">Show more</a>
+            </div>
+            <ul class="timeline">
+              <li>
+                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="timeline-body"><div class="timeline-head"><h4>Liam Neeson</h4><time>7:00 PM</time></div><p>Joined the support team.</p></div>
+              </li>
+              <li>
+                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="timeline-body"><div class="timeline-head"><h4>Emma Watson</h4><time>5:30 PM</time></div><p>Added 3 photos to Fitness Watch Gen 4.</p></div>
+              </li>
+              <li>
+                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="timeline-body"><div class="timeline-head"><h4>David Chen</h4><time>2:10 PM</time></div><p>Changed the Ergonomic Keyboard price and description.</p></div>
+              </li>
+              <li>
+                <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=100&auto=format&fit=crop&q=80" class="strip-thumb is-round" alt="" loading="lazy" />
+                <div class="timeline-body"><div class="timeline-head"><h4>Marcus Aurelius</h4><time>11:45 AM</time></div><p>Refunded order #ORD-9802.</p></div>
+              </li>
+            </ul>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" :class="{ 'open': $store.app.sidebarMobileOpen }" x-show="$store.app.sidebarMobileOpen" @click="$store.app.closeMobileSidebar()"></div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container"></div>
+
+  <!-- JavaScript Scripts -->
+  <script src="js/theme.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/cursor-effects.js"></script>
+  <script src="js/page-views.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

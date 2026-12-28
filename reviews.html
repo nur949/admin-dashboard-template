@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Reviews & Feedback - ApexStore Admin</title>
+
+  <!-- Favicon Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e40af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='12 2 2 7 12 12 22 7 12 2'/><polyline points='2 17 12 22 22 17'/><polyline points='2 12 12 17 22 12'/></svg>" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Alpine.js Store & Services -->
+  <script src="js/alpine-app.js"></script>
+  <!-- Alpine.js Core CDN -->
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body :class="{ 'sidebar-collapsed': $store.app.sidebarCollapsed, 'sidebar-mobile-open': $store.app.sidebarMobileOpen }">
+  <!-- Top Loading Progress Bar -->
+  <div id="topProgressBar"></div>
+
+  <!-- Elegant Page Preloader -->
+  <div class="page-preloader">
+    <div class="preloader-brand-icon">
+      <i data-lucide="zap"></i>
+    </div>
+    <div class="preloader-spinner"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a href="index.html" class="brand-link" @click="$store.app.sidebarCollapsed ? ($event.preventDefault(), $store.app.toggleSidebar()) : null" title="ApexStore">
+          <div class="brand-logo-icon"><i data-lucide="zap"></i></div>
+          <span class="brand-name">ApexStore</span>
+        </a>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="menu-group">
+          <div class="nav-group">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="false"><i data-lucide="layout-dashboard"></i><span>Dashboard</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="index.html" class="nav-link" title="Overview"><i data-lucide="gauge"></i><span>Overview</span></a>
+              <a href="analytics.html" class="nav-link" title="Analytics"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            </div>
+          </div>
+          <div class="nav-group">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="false"><i data-lucide="shopping-bag"></i><span>E-Commerce</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="orders.html" class="nav-link" title="Orders"><i data-lucide="shopping-cart"></i><span>Orders</span><span class="nav-badge">12</span></a>
+              <a href="products.html" class="nav-link" title="Products"><i data-lucide="package"></i><span>Products</span></a>
+              <a href="add-product.html" class="nav-link" title="Add Product"><i data-lucide="circle-plus"></i><span>Add Product</span></a>
+              <a href="customers.html" class="nav-link" title="Customers"><i data-lucide="users"></i><span>Customers</span></a>
+              <a href="inventory.html" class="nav-link" title="Inventory"><i data-lucide="boxes"></i><span>Inventory</span></a>
+              <a href="discounts.html" class="nav-link" title="Discounts"><i data-lucide="tag"></i><span>Discounts</span></a>
+            </div>
+          </div>
+          <a href="reviews.html" class="nav-link active" title="Reviews"><i data-lucide="star"></i><span>Reviews</span></a>
+          <a href="transactions.html" class="nav-link" title="Transactions"><i data-lucide="credit-card"></i><span>Transactions</span></a>
+          <div class="menu-divider"></div>
+          <a href="settings.html" class="nav-link" title="Store Settings"><i data-lucide="settings"></i><span>Store Settings</span></a>
+          <a href="integrations.html" class="nav-link" title="Integrations"><i data-lucide="puzzle"></i><span>Integrations</span></a>
+          <a href="support.html" class="nav-link" title="Help &amp; Support"><i data-lucide="help-circle"></i><span>Help &amp; Support</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main-wrapper" x-data="ajaxReviews">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="sidebar-toggle-btn mobile-menu-toggle" @click="$store.app.toggleSidebar()" title="Toggle Sidebar (Ctrl+B)" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <nav class="breadcrumb" aria-label="Breadcrumb"><span>Store</span><i data-lucide="chevron-right"></i><strong>Reviews</strong></nav>
+        </div>
+
+        <div class="header-right">
+          <div class="header-search-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" class="header-search-input" x-model="search" placeholder="Search reviews, products, customers..." />
+          </div>
+          <!-- 3-Way Theme Switcher -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Toggle Theme">
+              <i class="theme-toggle-icon" data-lucide="sun"></i>
+            </button>
+            <div class="dropdown-menu" :class="{ 'open': open }">
+              <div class="dropdown-header"><span class="dropdown-title">Appearance</span></div>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'light' }" @click="$store.app.setTheme('light'); open = false;">
+                <i data-lucide="sun"></i><span>Light</span><i class="check-icon" data-lucide="check"></i>
+              </button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'dark' }" @click="$store.app.setTheme('dark'); open = false;">
+                <i data-lucide="moon"></i><span>Dark</span><i class="check-icon" data-lucide="check"></i>
+              </button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'system' }" @click="$store.app.setTheme('system'); open = false;">
+                <i data-lucide="laptop"></i><span>System OS</span><i class="check-icon" data-lucide="check"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Notification Center -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="btn-indicator pulse-animation notif-badge-indicator" x-show="$store.app.unreadNotificationsCount > 0"></span>
+            </button>
+            <div class="dropdown-menu notification-menu" :class="{ 'open': open }">
+              <div class="dropdown-header">
+                <span class="dropdown-title" x-text="`Notifications (${$store.app.unreadNotificationsCount})`">Notifications</span>
+                <button class="btn btn-sm btn-outline mark-all-read-btn" @click="$store.app.markAllNotificationsRead()">Mark all read</button>
+              </div>
+              <div class="notification-list">
+                <template x-for="n in $store.app.notifications" :key="n.id">
+                  <div class="notification-item" :class="{ 'unread': n.unread }" @click="n.unread = false">
+                    <div class="notif-icon"><i :data-lucide="n.icon || 'bell'"></i></div>
+                    <div class="notif-content">
+                      <div class="notif-title" x-text="n.title"></div>
+                      <div class="notif-time" x-text="n.time"></div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Dropdown -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="user-profile-trigger" @click="open = !open">
+              <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Sarah Connor" class="user-avatar" />
+              <div class="user-info">
+                <span class="user-name">Sarah Connor</span>
+                <span class="user-role">Super Admin</span>
+              </div>
+              <i data-lucide="chevron-down" class="dropdown-arrow"></i>
+            </button>
+            <div class="dropdown-menu user-menu" :class="{ 'open': open }">
+              <a href="settings.html" class="dropdown-item"><i data-lucide="user"></i><span>My Profile</span></a>
+              <a href="settings.html#security" class="dropdown-item"><i data-lucide="shield"></i><span>Security</span></a>
+              <div class="dropdown-divider"></div>
+              <a href="#logout" class="dropdown-item text-danger"><i data-lucide="log-out"></i><span>Sign Out</span></a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Reviews Content -->
+      <main class="main-content">
+        <div class="page-header">
+          <div class="page-title-wrap">
+            <h1>Customer Reviews & Ratings</h1>
+            <p class="page-subtitle">Moderate verified buyer feedback, publish merchant responses, and monitor NPS satisfaction.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary" onclick="window.showToast({ title: 'Reviews Synced', message: 'Trustpilot & Google Reviews synced', type: 'info' })">
+              <i data-lucide="refresh-cw"></i>
+              <span>Sync External Reviews</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter bar -->
+        <div class="filter-bar">
+          <input type="text" x-model="search" class="form-control filter-input" placeholder="Search author, keyword or product..." />
+          <div class="segmented-control">
+            <button class="segment-btn" :class="{ 'active': ratingFilter === 'all' }" @click="ratingFilter = 'all'">All</button>
+            <button class="segment-btn" :class="{ 'active': ratingFilter === '5' }" @click="ratingFilter = '5'">5 Stars</button>
+            <button class="segment-btn" :class="{ 'active': ratingFilter === '4' }" @click="ratingFilter = '4'">4 Stars</button>
+            <button class="segment-btn" :class="{ 'active': ratingFilter === '3' }" @click="ratingFilter = '3'">3 Stars</button>
+          </div>
+          <span class="badge badge-info" x-text="`Showing ${filteredReviews.length} reviews`"></span>
+        </div>
+
+        <!-- Reviews List (Alpine + AJAX) -->
+        <div class="review-list stagger-2">
+          <template x-for="r in filteredReviews" :key="r.id">
+            <div class="review-card tilt-card">
+              <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.85rem; flex-wrap: wrap; gap: 0.5rem;">
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <img :src="r.avatar" style="width: 44px; height: 44px; border-radius: 50%; object-fit: cover;" />
+                  <div>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                      <h4 style="font-size: 0.95rem; font-weight: 700;" x-text="r.author"></h4>
+                      <span class="badge badge-success" style="font-size: 0.7rem; padding: 0.15rem 0.5rem;" x-show="r.verified">Verified Buyer</span>
+                    </div>
+                    <span style="font-size: 0.78rem; color: var(--text-muted);" x-text="`Reviewed for ${r.product} • ${r.date}`"></span>
+                  </div>
+                </div>
+
+                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                  <div class="stars-wrap">
+                    <template x-for="i in r.rating">
+                      <span style="color: #f59e0b; font-size: 1.1rem;">★</span>
+                    </template>
+                  </div>
+                  <span class="badge" :class="r.replied ? 'badge-info' : 'badge-warning'" x-text="r.replied ? 'Replied' : 'Pending Reply'"></span>
+                </div>
+              </div>
+
+              <h5 style="font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; color: var(--text-primary);" x-text="r.title"></h5>
+              <p style="font-size: 0.87rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1rem;" x-text="r.comment"></p>
+
+              <div style="display: flex; justify-content: flex-end; border-top: 1px solid var(--border-subtle); padding-top: 0.75rem;">
+                <button class="btn btn-sm btn-outline" @click="openReplyModal(r)" x-show="!r.replied">
+                  <i data-lucide="message-square"></i>
+                  <span>Send Official Reply</span>
+                </button>
+                <span x-show="r.replied" style="color: var(--success); font-size: 0.8rem; font-weight: 600;">✓ Official response published</span>
+              </div>
+            </div>
+          </template>
+        </div>
+      </main>
+
+      <!-- Reply Modal (Alpine.js Controlled) -->
+      <div class="modal-backdrop" :class="{ 'open': replyModalOpen }" x-show="replyModalOpen" x-transition.opacity @click.self="replyModalOpen = false">
+        <div class="modal-container" x-show="replyModalOpen" x-transition.scale.origin.center>
+          <div class="modal-header">
+            <h3 class="modal-title">Reply to Customer Review</h3>
+            <button class="modal-close-btn" @click="replyModalOpen = false"><i data-lucide="x"></i></button>
+          </div>
+          <form @submit.prevent="submitReplyAJAX()">
+            <div class="modal-body">
+              <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;" x-text="`Replying publicly to ${selectedReview?.author}'s review`"></p>
+              <div class="form-group">
+                <label class="form-label">Merchant Response</label>
+                <textarea class="form-control" rows="4" x-model="replyText" placeholder="Thank you for your feedback! We're thrilled to hear..." required></textarea>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" @click="replyModalOpen = false">Cancel</button>
+              <button type="submit" class="btn btn-primary" :disabled="isReplying">
+                <span x-show="!isReplying">Send Reply</span>
+                <span x-show="isReplying">Posting...</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Backdrop -->
+  <div class="sidebar-backdrop" :class="{ 'open': $store.app.sidebarMobileOpen }" x-show="$store.app.sidebarMobileOpen" @click="$store.app.closeMobileSidebar()"></div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container"></div>
+
+  <!-- Scripts -->
+  <script src="js/theme.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/cursor-effects.js"></script>
+  <script src="js/page-views.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

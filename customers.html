@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customers - ApexStore Admin</title>
+
+  <!-- Favicon Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e40af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='12 2 2 7 12 12 22 7 12 2'/><polyline points='2 17 12 22 22 17'/><polyline points='2 12 12 17 22 12'/></svg>" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Alpine.js & Reactive AJAX Engine -->
+  <script src="js/alpine-app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body :class="{ 'sidebar-collapsed': $store.app.sidebarCollapsed, 'sidebar-mobile-open': $store.app.sidebarMobileOpen }">
+  <!-- Top Loading Progress Bar -->
+  <div id="topProgressBar"></div>
+
+  <!-- Elegant Page Preloader -->
+  <div class="page-preloader">
+    <div class="preloader-brand-icon"><i data-lucide="zap"></i></div>
+    <div class="preloader-spinner"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a href="index.html" class="brand-link" @click="$store.app.sidebarCollapsed ? ($event.preventDefault(), $store.app.toggleSidebar()) : null" title="ApexStore">
+          <div class="brand-logo-icon"><i data-lucide="zap"></i></div>
+          <span class="brand-name">ApexStore</span>
+        </a>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="menu-group">
+          <div class="nav-group">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="false"><i data-lucide="layout-dashboard"></i><span>Dashboard</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="index.html" class="nav-link" title="Overview"><i data-lucide="gauge"></i><span>Overview</span></a>
+              <a href="analytics.html" class="nav-link" title="Analytics"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            </div>
+          </div>
+          <div class="nav-group open">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="true"><i data-lucide="shopping-bag"></i><span>E-Commerce</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="orders.html" class="nav-link" title="Orders"><i data-lucide="shopping-cart"></i><span>Orders</span><span class="nav-badge">12</span></a>
+              <a href="products.html" class="nav-link" title="Products"><i data-lucide="package"></i><span>Products</span></a>
+              <a href="add-product.html" class="nav-link" title="Add Product"><i data-lucide="circle-plus"></i><span>Add Product</span></a>
+              <a href="customers.html" class="nav-link active" title="Customers"><i data-lucide="users"></i><span>Customers</span></a>
+              <a href="inventory.html" class="nav-link" title="Inventory"><i data-lucide="boxes"></i><span>Inventory</span></a>
+              <a href="discounts.html" class="nav-link" title="Discounts"><i data-lucide="tag"></i><span>Discounts</span></a>
+            </div>
+          </div>
+          <a href="reviews.html" class="nav-link" title="Reviews"><i data-lucide="star"></i><span>Reviews</span></a>
+          <a href="transactions.html" class="nav-link" title="Transactions"><i data-lucide="credit-card"></i><span>Transactions</span></a>
+          <div class="menu-divider"></div>
+          <a href="settings.html" class="nav-link" title="Store Settings"><i data-lucide="settings"></i><span>Store Settings</span></a>
+          <a href="integrations.html" class="nav-link" title="Integrations"><i data-lucide="puzzle"></i><span>Integrations</span></a>
+          <a href="support.html" class="nav-link" title="Help &amp; Support"><i data-lucide="help-circle"></i><span>Help &amp; Support</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper" x-data="ajaxCustomers">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-toggle sidebar-toggle-btn" @click="$store.app.toggleSidebar()" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+          <nav class="breadcrumb" aria-label="Breadcrumb"><span>E-Commerce</span><i data-lucide="chevron-right"></i><strong>Customers</strong></nav>
+        </div>
+
+        <div class="header-right">
+          <div class="header-search-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" class="header-search-input" x-model="search" placeholder="Search customers via Alpine.js..." />
+          </div>
+          <button class="btn btn-primary btn-sm" @click="modalOpen = true">
+            <i data-lucide="user-plus"></i>
+            <span>Add Customer</span>
+          </button>
+
+          <!-- Theme Switcher -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Toggle Theme"><i class="theme-toggle-icon" data-lucide="sun"></i></button>
+            <div class="dropdown-menu" :class="{ 'open': open }">
+              <div class="dropdown-header"><span class="dropdown-title">Appearance</span></div>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'light' }" @click="$store.app.setTheme('light'); open = false;"><i data-lucide="sun"></i><span>Light</span><i class="check-icon" data-lucide="check"></i></button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'dark' }" @click="$store.app.setTheme('dark'); open = false;"><i data-lucide="moon"></i><span>Dark</span><i class="check-icon" data-lucide="check"></i></button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'system' }" @click="$store.app.setTheme('system'); open = false;"><i data-lucide="laptop"></i><span>System</span><i class="check-icon" data-lucide="check"></i></button>
+            </div>
+          </div>
+
+          <!-- Notification Dropdown -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="btn-indicator pulse-animation notif-badge-indicator" x-show="$store.app.unreadNotificationsCount > 0"></span>
+            </button>
+            <div class="dropdown-menu notification-menu" :class="{ 'open': open }">
+              <div class="dropdown-header">
+                <span class="dropdown-title" x-text="`Notifications (${$store.app.unreadNotificationsCount})`"></span>
+                <button class="btn btn-sm btn-outline mark-all-read-btn" @click="$store.app.markAllNotificationsRead()">Mark all read</button>
+              </div>
+              <div class="notification-list">
+                <template x-for="n in $store.app.notifications" :key="n.id">
+                  <div class="notification-item" :class="{ 'unread': n.unread }">
+                    <div class="notif-icon-wrap stat-icon" :class="n.iconClass"><i :data-lucide="n.icon"></i></div>
+                    <div class="notif-content">
+                      <h6 x-text="n.title"></h6>
+                      <p x-text="n.message"></p>
+                      <div class="notif-time" x-text="n.time"></div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <div class="user-profile-trigger" @click="open = !open">
+              <div class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Alex" /><span class="avatar-status"></span></div>
+              <div class="user-info"><span class="user-name">Alex Morgan</span><span class="user-role">Store Owner</span></div>
+              <i data-lucide="chevron-down" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
+            </div>
+            <div class="dropdown-menu" :class="{ 'open': open }" style="min-width: 200px;">
+              <a href="settings.html" class="dropdown-item"><i data-lucide="user"></i><span>My Profile</span></a>
+              <a href="settings.html" class="dropdown-item"><i data-lucide="sliders"></i><span>Settings</span></a>
+              <div class="dropdown-divider"></div>
+              <a href="#logout" class="dropdown-item" style="color: var(--danger);"><i data-lucide="log-out"></i><span>Log Out</span></a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Customers Content -->
+      <main class="main-content">
+        <div class="page-header">
+          <div class="page-title-wrap">
+            <h1>Customer Directory</h1>
+            <p class="page-subtitle">Track customer lifetime value, engagement history, and loyalty cohorts.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary" onclick="window.showToast({ title: 'Export Generated', message: 'Customer database exported to CSV', type: 'info' })">
+              <i data-lucide="download"></i>
+              <span>Export CSV</span>
+            </button>
+            <button class="btn btn-primary" @click="modalOpen = true">
+              <i data-lucide="user-plus"></i>
+              <span>Add Customer</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Mini Stats -->
+        <div class="stats-grid stagger-1">
+          <div class="card stat-card tilt-card">
+            <div class="stat-top">
+              <span class="stat-title">Total Customers</span>
+              <div class="stat-icon primary"><i data-lucide="users"></i></div>
+            </div>
+            <div class="stat-value" data-counter="3890">0</div>
+            <div class="stat-bottom"><span class="stat-trend up"><i data-lucide="arrow-up-right"></i>+12.4%</span><span class="stat-period">vs last month</span></div>
+          </div>
+
+          <div class="card stat-card tilt-card">
+            <div class="stat-top">
+              <span class="stat-title">Active Buyers</span>
+              <div class="stat-icon success"><i data-lucide="user-check"></i></div>
+            </div>
+            <div class="stat-value" data-counter="2410">0</div>
+            <div class="stat-bottom"><span class="stat-trend up"><i data-lucide="arrow-up-right"></i>+6.8%</span><span class="stat-period">made purchase this month</span></div>
+          </div>
+
+          <div class="card stat-card tilt-card">
+            <div class="stat-top">
+              <span class="stat-title">VIP Members</span>
+              <div class="stat-icon warning"><i data-lucide="crown"></i></div>
+            </div>
+            <div class="stat-value" data-counter="342">0</div>
+            <div class="stat-bottom"><span class="stat-trend up"><i data-lucide="arrow-up-right"></i>+18.2%</span><span class="stat-period">$1k+ spent</span></div>
+          </div>
+
+          <div class="card stat-card tilt-card">
+            <div class="stat-top">
+              <span class="stat-title">Repeat Purchase</span>
+              <div class="stat-icon info"><i data-lucide="refresh-cw"></i></div>
+            </div>
+            <div class="stat-value" data-counter="42.8" data-suffix="%">0.0%</div>
+            <div class="stat-bottom"><span class="stat-trend up"><i data-lucide="arrow-up-right"></i>+4.1%</span><span class="stat-period">customer retention</span></div>
+          </div>
+        </div>
+
+        <!-- Customer Table with Alpine Reactive Filter -->
+        <div class="card stagger-2">
+          <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+            <div class="filter-group">
+              <div class="filter-search">
+                <input type="text" x-model="search" class="form-control" placeholder="Search customer by name or email..." style="padding-left: 2.3rem;" />
+                <i data-lucide="search" style="position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted);"></i>
+              </div>
+
+              <select x-model="tierFilter" class="form-control filter-select">
+                <option value="all">All Tiers</option>
+                <option value="VIP">VIP Tier</option>
+                <option value="Regular">Regular</option>
+                <option value="New">New Customer</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Customer</th>
+                  <th>Location</th>
+                  <th>Orders</th>
+                  <th>Total Spent</th>
+                  <th>Tier</th>
+                  <th>Joined Date</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="c in filteredCustomers" :key="c.id">
+                  <tr>
+                    <td data-label="">
+                      <div class="customer-cell">
+                        <img :src="c.avatar" class="customer-avatar" alt="Avatar" />
+                        <div class="cell-info">
+                          <h5 x-text="c.name"></h5>
+                          <span x-text="c.email"></span>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Location" x-text="c.location"></td>
+                    <td data-label="Orders"><strong x-text="`${c.orders} orders`"></strong></td>
+                    <td data-label="Total Spent"><strong style="color: var(--primary);" x-text="'$' + c.spent.toFixed(2)"></strong></td>
+                    <td data-label="Tier">
+                      <span class="badge" :class="c.tier.includes('VIP') ? 'badge-warning' : (c.tier === 'New' ? 'badge-success' : 'badge-info')">
+                        <span x-text="c.tier"></span>
+                      </span>
+                    </td>
+                    <td data-label="Joined Date" x-text="c.joined"></td>
+                    <td data-label="Action" style="text-align: right;">
+                      <button class="btn btn-icon btn-sm" @click="window.showToast({ title: 'Customer Profile', message: 'Profile for ' + c.name, type: 'info' })"><i data-lucide="eye"></i></button>
+                      <button class="btn btn-icon btn-sm" @click="window.showToast({ title: 'Compose Email', message: 'Ready to email ' + c.email, type: 'info' })"><i data-lucide="mail"></i></button>
+                    </td>
+                  </tr>
+                </template>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span class="pagination-info" x-text="`Showing ${filteredCustomers.length} of ${customers.length} registered customers`"></span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Add Customer Modal -->
+      <div class="modal-backdrop" :class="{ 'open': modalOpen }" x-show="modalOpen" x-transition.opacity @click.self="modalOpen = false">
+        <div class="modal-container" x-show="modalOpen" x-transition.scale.origin.center>
+          <div class="modal-header">
+            <h3 class="modal-title">Add New Customer</h3>
+            <button class="modal-close-btn" @click="modalOpen = false"><i data-lucide="x"></i></button>
+          </div>
+          <form @submit.prevent="customers.unshift({ id: Date.now(), name: 'New Customer', email: 'user@example.com', avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150', location: '🇺🇸 US', orders: 1, spent: 49.00, tier: 'New', joined: 'Just now' }); modalOpen = false; window.showToast({ title: 'Customer Created', message: 'Customer record registered live!', type: 'success' })">
+            <div class="modal-body">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">First Name</label>
+                  <input type="text" class="form-control" placeholder="John" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Last Name</label>
+                  <input type="text" class="form-control" placeholder="Doe" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" class="form-control" placeholder="john.doe@example.com" required />
+              </div>
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label">Phone Number</label>
+                  <input type="tel" class="form-control" placeholder="+1 (555) 000-0000" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Country</label>
+                  <select class="form-control">
+                    <option>United States</option>
+                    <option>Canada</option>
+                    <option>United Kingdom</option>
+                    <option>Bangladesh</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" @click="modalOpen = false">Cancel</button>
+              <button type="submit" class="btn btn-primary">Create Customer</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" :class="{ 'open': $store.app.sidebarMobileOpen }" x-show="$store.app.sidebarMobileOpen" @click="$store.app.closeMobileSidebar()"></div>
+
+  <div class="toast-container"></div>
+
+  <!-- Core Scripts -->
+  <script src="js/theme.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/cursor-effects.js"></script>
+  <script src="js/page-views.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

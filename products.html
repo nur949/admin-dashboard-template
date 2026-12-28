@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Products Catalog - ApexStore Admin</title>
+
+  <!-- Favicon Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e40af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='12 2 2 7 12 12 22 7 12 2'/><polyline points='2 17 12 22 22 17'/><polyline points='2 12 12 17 22 12'/></svg>" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Alpine.js & Reactive AJAX Engine -->
+  <script src="js/alpine-app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body :class="{ 'sidebar-collapsed': $store.app.sidebarCollapsed, 'sidebar-mobile-open': $store.app.sidebarMobileOpen }">
+  <!-- Top Loading Progress Bar -->
+  <div id="topProgressBar"></div>
+
+  <!-- Elegant Page Preloader -->
+  <div class="page-preloader">
+    <div class="preloader-brand-icon"><i data-lucide="zap"></i></div>
+    <div class="preloader-spinner"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a href="index.html" class="brand-link" @click="$store.app.sidebarCollapsed ? ($event.preventDefault(), $store.app.toggleSidebar()) : null" title="ApexStore">
+          <div class="brand-logo-icon"><i data-lucide="zap"></i></div>
+          <span class="brand-name">ApexStore</span>
+        </a>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="menu-group">
+          <div class="nav-group">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="false"><i data-lucide="layout-dashboard"></i><span>Dashboard</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="index.html" class="nav-link" title="Overview"><i data-lucide="gauge"></i><span>Overview</span></a>
+              <a href="analytics.html" class="nav-link" title="Analytics"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            </div>
+          </div>
+          <div class="nav-group open">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="true"><i data-lucide="shopping-bag"></i><span>E-Commerce</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="orders.html" class="nav-link" title="Orders"><i data-lucide="shopping-cart"></i><span>Orders</span><span class="nav-badge">12</span></a>
+              <a href="products.html" class="nav-link active" title="Products"><i data-lucide="package"></i><span>Products</span></a>
+              <a href="add-product.html" class="nav-link" title="Add Product"><i data-lucide="circle-plus"></i><span>Add Product</span></a>
+              <a href="customers.html" class="nav-link" title="Customers"><i data-lucide="users"></i><span>Customers</span></a>
+              <a href="inventory.html" class="nav-link" title="Inventory"><i data-lucide="boxes"></i><span>Inventory</span></a>
+              <a href="discounts.html" class="nav-link" title="Discounts"><i data-lucide="tag"></i><span>Discounts</span></a>
+            </div>
+          </div>
+          <a href="reviews.html" class="nav-link" title="Reviews"><i data-lucide="star"></i><span>Reviews</span></a>
+          <a href="transactions.html" class="nav-link" title="Transactions"><i data-lucide="credit-card"></i><span>Transactions</span></a>
+          <div class="menu-divider"></div>
+          <a href="settings.html" class="nav-link" title="Store Settings"><i data-lucide="settings"></i><span>Store Settings</span></a>
+          <a href="integrations.html" class="nav-link" title="Integrations"><i data-lucide="puzzle"></i><span>Integrations</span></a>
+          <a href="support.html" class="nav-link" title="Help &amp; Support"><i data-lucide="help-circle"></i><span>Help &amp; Support</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper" x-data="ajaxProducts">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-toggle sidebar-toggle-btn" @click="$store.app.toggleSidebar()" aria-label="Toggle menu"><i data-lucide="menu"></i></button>
+          <nav class="breadcrumb" aria-label="Breadcrumb"><span>E-Commerce</span><i data-lucide="chevron-right"></i><strong>Products</strong></nav>
+        </div>
+
+        <div class="header-right">
+          <div class="header-search-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" class="header-search-input" x-model="search" placeholder="Live search catalog via Alpine.js..." />
+          </div>
+
+          <!-- Theme Switcher -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Toggle Theme"><i class="theme-toggle-icon" data-lucide="sun"></i></button>
+            <div class="dropdown-menu" :class="{ 'open': open }">
+              <div class="dropdown-header"><span class="dropdown-title">Appearance</span></div>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'light' }" @click="$store.app.setTheme('light'); open = false;"><i data-lucide="sun"></i><span>Light</span><i class="check-icon" data-lucide="check"></i></button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'dark' }" @click="$store.app.setTheme('dark'); open = false;"><i data-lucide="moon"></i><span>Dark</span><i class="check-icon" data-lucide="check"></i></button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'system' }" @click="$store.app.setTheme('system'); open = false;"><i data-lucide="laptop"></i><span>System</span><i class="check-icon" data-lucide="check"></i></button>
+            </div>
+          </div>
+
+          <!-- Notification Dropdown -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="btn-indicator pulse-animation notif-badge-indicator" x-show="$store.app.unreadNotificationsCount > 0"></span>
+            </button>
+            <div class="dropdown-menu notification-menu" :class="{ 'open': open }">
+              <div class="dropdown-header">
+                <span class="dropdown-title" x-text="`Notifications (${$store.app.unreadNotificationsCount})`"></span>
+                <button class="btn btn-sm btn-outline mark-all-read-btn" @click="$store.app.markAllNotificationsRead()">Mark all read</button>
+              </div>
+              <div class="notification-list">
+                <template x-for="n in $store.app.notifications" :key="n.id">
+                  <div class="notification-item" :class="{ 'unread': n.unread }">
+                    <div class="notif-icon-wrap stat-icon" :class="n.iconClass"><i :data-lucide="n.icon"></i></div>
+                    <div class="notif-content">
+                      <h6 x-text="n.title"></h6>
+                      <p x-text="n.message"></p>
+                      <div class="notif-time" x-text="n.time"></div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <div class="user-profile-trigger" @click="open = !open">
+              <div class="avatar"><img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Alex" /><span class="avatar-status"></span></div>
+              <div class="user-info"><span class="user-name">Alex Morgan</span><span class="user-role">Store Owner</span></div>
+              <i data-lucide="chevron-down" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
+            </div>
+            <div class="dropdown-menu" :class="{ 'open': open }" style="min-width: 200px;">
+              <a href="settings.html" class="dropdown-item"><i data-lucide="user"></i><span>My Profile</span></a>
+              <a href="settings.html" class="dropdown-item"><i data-lucide="sliders"></i><span>Settings</span></a>
+              <div class="dropdown-divider"></div>
+              <a href="#logout" class="dropdown-item" style="color: var(--danger);"><i data-lucide="log-out"></i><span>Log Out</span></a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Products View -->
+      <main class="main-content">
+        <div class="page-header">
+          <div class="page-title-wrap">
+            <h1>Products Catalog</h1>
+            <p class="page-subtitle">Track product inventory, pricing, SKU codes, and direct store listings.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary" onclick="window.showToast({ title: 'Exported', message: 'Product catalog CSV ready', type: 'info' })">
+              <i data-lucide="file-spreadsheet"></i>
+              <span>Export CSV</span>
+            </button>
+            <a href="add-product.html" class="btn btn-primary">
+              <i data-lucide="plus"></i>
+              <span>Add New Product</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Filter Bar -->
+        <div class="card" style="margin-bottom: 1.5rem; padding: 1rem 1.25rem;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+            <div class="filter-group">
+              <div class="filter-search">
+                <input type="text" x-model="search" class="form-control" placeholder="Search by name or category..." style="padding-left: 2.3rem;" />
+                <i data-lucide="search" style="position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted);"></i>
+              </div>
+
+              <select x-model="categoryFilter" class="form-control filter-select">
+                <option value="all">All Categories</option>
+                <option value="electronics">Electronics</option>
+                <option value="accessories">Accessories</option>
+                <option value="wearables">Wearables</option>
+                <option value="fashion">Fashion</option>
+              </select>
+            </div>
+            <button class="btn btn-secondary btn-sm" @click="loadProductsAJAX()" title="Refresh Products">
+              <i data-lucide="refresh-cw" :class="{ 'spin-animation': isLoading }"></i>
+              <span>Refresh</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Products Grid (Alpine.js x-for loop) -->
+        <div class="products-grid">
+          <template x-for="product in filteredProducts" :key="product.name">
+            <div class="product-card tilt-card">
+              <div class="product-image-container">
+                <img :src="product.image" x-show="product.image" class="product-image" :alt="product.name" />
+                <span class="product-stock-tag" :class="product.stock > 20 ? 'badge-success' : 'badge-warning'" x-text="product.status === 'Draft' ? 'Draft' : `${product.stock > 20 ? 'In Stock' : 'Low Stock'} (${product.stock})`"></span>
+              </div>
+              <div class="product-card-body">
+                <span class="product-category-sub" x-text="product.category"></span>
+                <h3 class="product-title-text" x-text="product.name"></h3>
+                <div class="product-pricing-row">
+                  <span class="product-price-val" x-text="'$' + product.price.toFixed(2)"></span>
+                  <span class="product-sales-badge" x-text="`${product.sales} sales`"></span>
+                </div>
+              </div>
+              <div class="product-card-actions">
+                <button class="btn btn-secondary btn-sm" style="flex: 1;" @click="window.showToast({ title: 'Edit Product', message: 'Editor opened for ' + product.name, type: 'info' })">
+                  <i data-lucide="edit-2"></i>
+                  <span>Edit</span>
+                </button>
+                <button class="btn btn-icon btn-sm" title="Delete Product" @click="products = products.filter(p => p.name !== product.name); window.showToast({ title: 'Product Deleted', message: product.name + ' removed', type: 'danger' })">
+                  <i data-lucide="trash-2"></i>
+                </button>
+              </div>
+            </div>
+          </template>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" :class="{ 'open': $store.app.sidebarMobileOpen }" x-show="$store.app.sidebarMobileOpen" @click="$store.app.closeMobileSidebar()"></div>
+
+  <div class="toast-container"></div>
+
+  <!-- Core Scripts -->
+  <script src="js/theme.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/cursor-effects.js"></script>
+  <script src="js/page-views.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

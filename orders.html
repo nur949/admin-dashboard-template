@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="system">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders Management - ApexStore Admin</title>
+
+  <!-- Favicon Icon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231e40af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><polygon points='12 2 2 7 12 12 22 7 12 2'/><polyline points='2 17 12 22 22 17'/><polyline points='2 12 12 17 22 12'/></svg>" />
+
+  <!-- Core Stylesheets -->
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/responsive.css" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Alpine.js & Reactive AJAX Engine -->
+  <script src="js/alpine-app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.8/dist/cdn.min.js"></script>
+</head>
+<body :class="{ 'sidebar-collapsed': $store.app.sidebarCollapsed, 'sidebar-mobile-open': $store.app.sidebarMobileOpen }">
+  <!-- Top Loading Progress Bar -->
+  <div id="topProgressBar"></div>
+
+  <!-- Elegant Page Preloader -->
+  <div class="page-preloader">
+    <div class="preloader-brand-icon"><i data-lucide="zap"></i></div>
+    <div class="preloader-spinner"></div>
+  </div>
+
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-brand">
+        <a href="index.html" class="brand-link" @click="$store.app.sidebarCollapsed ? ($event.preventDefault(), $store.app.toggleSidebar()) : null" title="ApexStore">
+          <div class="brand-logo-icon"><i data-lucide="zap"></i></div>
+          <span class="brand-name">ApexStore</span>
+        </a>
+      </div>
+
+      <div class="sidebar-menu-wrapper">
+        <div class="menu-group">
+          <div class="nav-group">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="false"><i data-lucide="layout-dashboard"></i><span>Dashboard</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="index.html" class="nav-link" title="Overview"><i data-lucide="gauge"></i><span>Overview</span></a>
+              <a href="analytics.html" class="nav-link" title="Analytics"><i data-lucide="bar-chart-3"></i><span>Analytics</span></a>
+            </div>
+          </div>
+          <div class="nav-group open">
+            <button type="button" class="nav-link nav-group-toggle" aria-expanded="true"><i data-lucide="shopping-bag"></i><span>E-Commerce</span><i data-lucide="chevron-down" class="nav-chevron"></i></button>
+            <div class="nav-group-items">
+              <a href="orders.html" class="nav-link active" title="Orders"><i data-lucide="shopping-cart"></i><span>Orders</span><span class="nav-badge">12</span></a>
+              <a href="products.html" class="nav-link" title="Products"><i data-lucide="package"></i><span>Products</span></a>
+              <a href="add-product.html" class="nav-link" title="Add Product"><i data-lucide="circle-plus"></i><span>Add Product</span></a>
+              <a href="customers.html" class="nav-link" title="Customers"><i data-lucide="users"></i><span>Customers</span></a>
+              <a href="inventory.html" class="nav-link" title="Inventory"><i data-lucide="boxes"></i><span>Inventory</span></a>
+              <a href="discounts.html" class="nav-link" title="Discounts"><i data-lucide="tag"></i><span>Discounts</span></a>
+            </div>
+          </div>
+          <a href="reviews.html" class="nav-link" title="Reviews"><i data-lucide="star"></i><span>Reviews</span></a>
+          <a href="transactions.html" class="nav-link" title="Transactions"><i data-lucide="credit-card"></i><span>Transactions</span></a>
+          <div class="menu-divider"></div>
+          <a href="settings.html" class="nav-link" title="Store Settings"><i data-lucide="settings"></i><span>Store Settings</span></a>
+          <a href="integrations.html" class="nav-link" title="Integrations"><i data-lucide="puzzle"></i><span>Integrations</span></a>
+          <a href="support.html" class="nav-link" title="Help &amp; Support"><i data-lucide="help-circle"></i><span>Help &amp; Support</span></a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper" x-data="ajaxOrders">
+      <header class="top-header">
+        <div class="header-left">
+          <button class="mobile-menu-toggle sidebar-toggle-btn" @click="$store.app.toggleSidebar()" aria-label="Toggle menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <nav class="breadcrumb" aria-label="Breadcrumb"><span>E-Commerce</span><i data-lucide="chevron-right"></i><strong>Orders</strong></nav>
+        </div>
+
+        <div class="header-right">
+          <div class="header-search-wrap">
+            <i data-lucide="search"></i>
+            <input type="text" class="header-search-input" x-model="search" placeholder="Search orders, customers, amounts..." />
+          </div>
+          <!-- Theme Switcher (Alpine reactive) -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Toggle Theme">
+              <i class="theme-toggle-icon" data-lucide="sun"></i>
+            </button>
+            <div class="dropdown-menu" :class="{ 'open': open }">
+              <div class="dropdown-header"><span class="dropdown-title">Appearance</span></div>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'light' }" @click="$store.app.setTheme('light'); open = false;">
+                <i data-lucide="sun"></i><span>Light</span><i class="check-icon" data-lucide="check"></i>
+              </button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'dark' }" @click="$store.app.setTheme('dark'); open = false;">
+                <i data-lucide="moon"></i><span>Dark</span><i class="check-icon" data-lucide="check"></i>
+              </button>
+              <button class="dropdown-item" :class="{ 'active': $store.app.themeMode === 'system' }" @click="$store.app.setTheme('system'); open = false;">
+                <i data-lucide="laptop"></i><span>System</span><i class="check-icon" data-lucide="check"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Notification Center (Alpine + AJAX) -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <button class="header-btn" @click="open = !open" aria-label="Notifications">
+              <i data-lucide="bell"></i>
+              <span class="btn-indicator pulse-animation notif-badge-indicator" x-show="$store.app.unreadNotificationsCount > 0"></span>
+            </button>
+            <div class="dropdown-menu notification-menu" :class="{ 'open': open }">
+              <div class="dropdown-header">
+                <span class="dropdown-title" x-text="`Notifications (${$store.app.unreadNotificationsCount})`">Notifications</span>
+                <button class="btn btn-sm btn-outline mark-all-read-btn" @click="$store.app.markAllNotificationsRead()">Mark all read</button>
+              </div>
+              <div class="notification-list">
+                <template x-for="n in $store.app.notifications" :key="n.id">
+                  <div class="notification-item" :class="{ 'unread': n.unread }" @click="n.unread = false">
+                    <div class="notif-icon-wrap stat-icon" :class="n.iconClass"><i :data-lucide="n.icon"></i></div>
+                    <div class="notif-content">
+                      <h6 x-text="n.title"></h6>
+                      <p x-text="n.message"></p>
+                      <div class="notif-time" x-text="n.time"></div>
+                    </div>
+                  </div>
+                </template>
+              </div>
+            </div>
+          </div>
+
+          <!-- User Profile Dropdown -->
+          <div class="dropdown" x-data="{ open: false }" @click.outside="open = false">
+            <div class="user-profile-trigger" @click="open = !open">
+              <div class="avatar">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=100&auto=format&fit=crop&q=80" alt="Alex" />
+                <span class="avatar-status"></span>
+              </div>
+              <div class="user-info">
+                <span class="user-name">Alex Morgan</span>
+                <span class="user-role">Store Owner</span>
+              </div>
+              <i data-lucide="chevron-down" style="width: 16px; height: 16px; color: var(--text-muted);"></i>
+            </div>
+            <div class="dropdown-menu" :class="{ 'open': open }" style="min-width: 200px;">
+              <a href="settings.html" class="dropdown-item"><i data-lucide="user"></i><span>My Profile</span></a>
+              <a href="settings.html" class="dropdown-item"><i data-lucide="sliders"></i><span>Settings</span></a>
+              <div class="dropdown-divider"></div>
+              <a href="#logout" class="dropdown-item" style="color: var(--danger);"><i data-lucide="log-out"></i><span>Log Out</span></a>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Orders Main View -->
+      <main class="main-content">
+        <div class="page-header">
+          <div class="page-title-wrap">
+            <h1>Orders Management</h1>
+            <p class="page-subtitle">Track incoming sales, fulfill orders, and monitor customer payment settlements.</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn btn-secondary" onclick="window.showToast({ title: 'Export Generated', message: 'Orders CSV ready for download', type: 'info' })">
+              <i data-lucide="download"></i>
+              <span>Export CSV</span>
+            </button>
+            <button class="btn btn-primary" onclick="window.showToast({ title: 'Create Order', message: 'New order creation form opened', type: 'info' })">
+              <i data-lucide="plus"></i>
+              <span>Create Order</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Orders Mini Stats -->
+        <div class="stats-grid stagger-1">
+          <div class="card stat-card tilt-card" style="padding: 1.1rem;">
+            <span class="stat-title">Total Orders</span>
+            <div class="stat-value" style="font-size: 1.5rem; margin: 0.25rem 0;" data-counter="1428">0</div>
+            <span style="font-size: 0.78rem; color: var(--text-muted);">All time records</span>
+          </div>
+          <div class="card stat-card tilt-card" style="padding: 1.1rem;">
+            <span class="stat-title">Completed</span>
+            <div class="stat-value" style="font-size: 1.5rem; margin: 0.25rem 0; color: var(--success);" data-counter="1120">0</div>
+            <span style="font-size: 0.78rem; color: var(--success);">78.4% fulfillment rate</span>
+          </div>
+          <div class="card stat-card tilt-card" style="padding: 1.1rem;">
+            <span class="stat-title">Pending / In-Transit</span>
+            <div class="stat-value" style="font-size: 1.5rem; margin: 0.25rem 0; color: var(--warning);" data-counter="245">0</div>
+            <span style="font-size: 0.78rem; color: var(--warning);">Needs packaging</span>
+          </div>
+          <div class="card stat-card tilt-card" style="padding: 1.1rem;">
+            <span class="stat-title">Refunded / Cancelled</span>
+            <div class="stat-value" style="font-size: 1.5rem; margin: 0.25rem 0; color: var(--danger);" data-counter="63">0</div>
+            <span style="font-size: 0.78rem; color: var(--danger);">4.4% return rate</span>
+          </div>
+        </div>
+
+        <!-- Orders Table Card with AJAX Filter -->
+        <div class="card stagger-2">
+          <div class="card-header" style="flex-wrap: wrap; gap: 1rem;">
+            <div class="filter-group">
+              <div class="filter-search">
+                <input type="text" x-model="search" class="form-control" placeholder="Search customer, ID, or product..." style="padding-left: 2.3rem;" />
+                <i data-lucide="search" style="position: absolute; left: 0.8rem; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted);"></i>
+              </div>
+
+              <select x-model="statusFilter" class="form-control filter-select">
+                <option value="all">All Statuses</option>
+                <option value="Completed">Completed</option>
+                <option value="Processing">Processing</option>
+                <option value="Pending">Pending</option>
+                <option value="Cancelled">Cancelled</option>
+              </select>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 0.65rem;">
+              <button class="btn btn-secondary btn-sm" @click="loadOrdersAJAX()" title="Refresh Orders">
+                <i data-lucide="refresh-cw" :class="{ 'spin-animation': isLoading }"></i>
+                <span>Refresh</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table View with Alpine Binding -->
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th class="cell-select" style="width: 40px;">
+                    <label style="cursor: pointer;">
+                      <input type="checkbox" @change="toggleSelectAll($event)" style="display: none;" />
+                      <span class="custom-checkbox" :class="{ 'checked': selectedOrders.length === filteredOrders.length && filteredOrders.length > 0 }"></span> <span class="select-all-label">Select all</span>
+                    </label>
+                  </th>
+                  <th>Order ID</th>
+                  <th>Customer</th>
+                  <th>Date</th>
+                  <th>Product</th>
+                  <th>Payment</th>
+                  <th>Amount</th>
+                  <th>Status</th>
+                  <th style="text-align: right;">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <template x-for="order in filteredOrders" :key="order.id">
+                  <tr>
+                    <td class="cell-select" data-label="">
+                      <label style="cursor: pointer;">
+                        <input type="checkbox" :value="order.id" x-model="selectedOrders" style="display: none;" />
+                        <span class="custom-checkbox" :class="{ 'checked': selectedOrders.includes(order.id) }"></span>
+                      </label>
+                    </td>
+                    <td data-label="Order ID"><span class="order-code" x-text="order.id"></span></td>
+                    <td data-label="">
+                      <div class="customer-cell">
+                        <img :src="order.customer.avatar" class="customer-avatar" alt="Avatar" />
+                        <div class="cell-info">
+                          <h5 x-text="order.customer.name"></h5>
+                          <span x-text="order.customer.email"></span>
+                        </div>
+                      </div>
+                    </td>
+                    <td data-label="Date" x-text="order.date"></td>
+                    <td data-label="Product" x-text="order.productName"></td>
+                    <td data-label="Payment">
+                      <span class="badge" :class="order.paymentStatus === 'Paid' ? 'badge-success' : (order.paymentStatus === 'Pending' ? 'badge-warning' : 'badge-danger')" x-text="order.paymentStatus"></span>
+                    </td>
+                    <td data-label="Amount"><strong x-text="'$' + order.amount.toFixed(2)"></strong></td>
+                    <td data-label="Status">
+                      <span class="badge" :class="order.fulfillment === 'Completed' ? 'badge-success' : (order.fulfillment === 'Processing' ? 'badge-info' : (order.fulfillment === 'Pending' ? 'badge-warning' : 'badge-danger'))">
+                        <span class="badge-dot"></span>
+                        <span x-text="order.fulfillment"></span>
+                      </span>
+                    </td>
+                    <td data-label="Action" style="text-align: right;">
+                      <button class="btn btn-icon btn-sm" @click="viewOrder(order)" title="View Invoice">
+                        <i data-lucide="eye"></i>
+                      </button>
+                    </td>
+                  </tr>
+                </template>
+
+                <tr x-show="filteredOrders.length === 0 && !isLoading">
+                  <td colspan="9" style="text-align: center; padding: 2.5rem; color: var(--text-muted);">
+                    No orders match your filter criteria.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="table-footer">
+            <span class="pagination-info" x-text="`Showing ${filteredOrders.length} of ${orders.length} orders`"></span>
+            <div class="pagination-controls">
+              <button class="page-btn" disabled><i data-lucide="chevron-left"></i></button>
+              <button class="page-btn active">1</button>
+              <button class="page-btn">2</button>
+              <button class="page-btn">3</button>
+              <button class="page-btn"><i data-lucide="chevron-right"></i></button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Order Details Modal (Alpine.js Controlled) -->
+      <div class="modal-backdrop" :class="{ 'open': modalOpen }" x-show="modalOpen" x-transition.opacity @click.self="modalOpen = false">
+        <div class="modal-container" x-show="modalOpen" x-transition.scale.origin.center>
+          <div class="modal-header">
+            <h3 class="modal-title">Order Details</h3>
+            <button class="modal-close-btn" @click="modalOpen = false"><i data-lucide="x"></i></button>
+          </div>
+          <div class="modal-body" x-if="selectedOrder">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-subtle);">
+              <div>
+                <span class="order-code" style="font-size: 1rem;" x-text="selectedOrder?.id"></span>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.35rem;" x-text="`Placed on ${selectedOrder?.date}`"></div>
+              </div>
+              <span class="badge badge-success" x-text="selectedOrder?.fulfillment"></span>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+              <h5 style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.5rem; text-transform: uppercase; color: var(--text-muted);">Customer Information</h5>
+              <div style="display: flex; align-items: center; gap: 0.75rem;">
+                <img :src="selectedOrder?.customer?.avatar" style="width: 44px; height: 44px; border-radius: 50%;" />
+                <div>
+                  <div style="font-weight: 700; color: var(--text-primary);" x-text="selectedOrder?.customer?.name"></div>
+                  <div style="font-size: 0.8rem; color: var(--text-secondary);" x-text="selectedOrder?.customer?.email"></div>
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+              <h5 style="font-size: 0.85rem; font-weight: 700; margin-bottom: 0.5rem; text-transform: uppercase; color: var(--text-muted);">Purchased Items</h5>
+              <div style="display: flex; align-items: center; justify-content: space-between; background: var(--bg-muted); padding: 0.85rem; border-radius: var(--radius-md);">
+                <div style="font-weight: 600;" x-text="selectedOrder?.productName"></div>
+                <div style="font-weight: 700; color: var(--primary);" x-text="'$' + (selectedOrder?.amount || 0).toFixed(2)"></div>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; font-size: 0.9rem; padding: 0.75rem 0; border-top: 1px solid var(--border-subtle);">
+              <span style="color: var(--text-secondary);">Payment Method:</span>
+              <span style="font-weight: 600;" x-text="selectedOrder?.paymentMethod"></span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; padding-top: 0.5rem;">
+              <span>Total Paid:</span>
+              <span style="color: var(--primary);" x-text="'$' + (selectedOrder?.amount || 0).toFixed(2)"></span>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" @click="modalOpen = false">Close</button>
+            <button type="button" class="btn btn-primary" onclick="window.showToast({ title: 'Invoice Printed', message: 'Dispatched to printer', type: 'success' })">
+              <i data-lucide="printer"></i>
+              <span>Print Invoice</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop" :class="{ 'open': $store.app.sidebarMobileOpen }" x-show="$store.app.sidebarMobileOpen" @click="$store.app.closeMobileSidebar()"></div>
+
+  <div class="toast-container"></div>
+
+  <!-- Core Scripts -->
+  <script src="js/theme.js"></script>
+  <script src="js/toast.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/cursor-effects.js"></script>
+  <script src="js/page-views.js"></script>
+  <script src="js/spa-router.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
